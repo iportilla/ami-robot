@@ -4,6 +4,8 @@ How to get Ami, an Engineered Arts Mesmer **Desktop Gen 3** robot, onto the netw
 
 Last updated: Dec 12, 2026
 
+New to operating Ami? Coming from Furhat? Read [Ami 101](docs/ami-101.md).
+
 ## Overview
 
 Ami runs from Tritium, the vendor's cloud platform at [tritiumrobot.cloud](https://tritiumrobot.cloud/). Getting it online takes three things: a DHCP address, outbound firewall rules, and a fast, stable internet link at the robot's location. No inbound port forwards are needed.
