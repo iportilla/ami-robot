@@ -4,7 +4,7 @@ How to get Ami, an Engineered Arts Mesmer **Desktop Gen 3** robot, onto the netw
 
 Last updated: Dec 12, 2026
 
-New to operating Ami? Coming from Furhat? Read [Ami 101](docs/ami-101.md).
+New to operating Ami? Coming from Furhat? Read [Ami 101](docs/ami-101.md). Developers porting Furhat Realtime API code: see [Accessing Ami vs the Furhat Realtime API](docs/ami-vs-furhat-realtime-api.md).
 
 ## Overview
 
