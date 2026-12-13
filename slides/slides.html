@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building for Ami</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #2B2F36; }
+  h1, h2, h3, p, table { margin: 0; }
+  .slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; }
+  .slide aside { display: none; }
+  .slide table { border-collapse: collapse; width: 100%; }
+  .slide th, .slide td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid #D9D3C7; }
+  .slide th { font-weight: 600; border-bottom: 2px solid #14213D; }
+  .frame { width: min(100vw - 32px, 1280px); aspect-ratio: 16 / 9; margin: 16px auto; overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0,0,0,.35); }
+  @media print {
+    html, body { background: none; }
+    .frame { width: 1920px; height: 1080px; margin: 0; box-shadow: none; break-after: page; }
+    .slide { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="frame"><section class="slide" id="cover" data-transition="fade" style="background:#14213D;color:#F7F5F0;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
+<svg aria-label="Simple robot head with a glowing head LED and signal arcs going out to the cloud" width="560" height="560" viewBox="0 0 200 200" style="position:absolute;right:140px;top:240px;width:560px;height:560px" xmlns="http://www.w3.org/2000/svg"><path d="M150 38 Q165 20 182 32" fill="none" stroke="#F08A4B" stroke-width="5" stroke-linecap="round"/><path d="M160 52 Q180 30 196 46" fill="none" stroke="#F08A4B" stroke-width="5" stroke-linecap="round" opacity="0.6"/><rect x="40" y="40" width="110" height="130" rx="48" fill="#C9D3E6"/><path d="M58 56 Q95 30 132 56" fill="none" stroke="#F7F5F0" stroke-width="7" stroke-linecap="round"/><ellipse cx="74" cy="100" rx="11" ry="9" fill="#14213D"/><ellipse cx="116" cy="100" rx="11" ry="9" fill="#14213D"/><circle cx="77" cy="97" r="3" fill="#F7F5F0"/><circle cx="119" cy="97" r="3" fill="#F7F5F0"/><path d="M80 138 Q95 146 110 138" fill="none" stroke="#14213D" stroke-width="5" stroke-linecap="round"/><rect x="78" y="170" width="34" height="18" rx="6" fill="#C9D3E6"/></svg>
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#F08A4B">Ami · Engineered Arts Desktop Gen 3</p>
+<h1 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:120px;font-weight:700;line-height:1.05;color:#F7F5F0">Building for <span style="color:#F08A4B">Ami</span></h1>
+<p style="font-size:44px;line-height:1.3;color:#C9D3E6;width:1000px">From Furhat to Ami: operate the robot, build agents and tools, and get it on the network.</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:28px;color:#C9D3E6">github.com/iportilla/ami-robot</p>
+<aside>Welcome. This deck is for people who already know Furhat and now have an Ami, Engineered Arts' Desktop Gen 3 robot. Part 1 covers operating it: the Tritium platform, the network and a first conversation. Part 2 covers building for it: agents, tools and the Tritium MCP. Everything comes from the public Engineered Arts documentation; the guides in the repo have the details and sources.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="goals" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">The goal</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Three things you’ll be able to do</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">Operate</h3>
+<p style="font-size:28px;line-height:1.4;color:#4A5568">Connect in Tritium UI, set Active mode, assign an agent and start a conversation.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">Build</h3>
+<p style="font-size:28px;line-height:1.4;color:#4A5568">Create Core and Pro agents, give them knowledge and tools, add movement.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">Connect</h3>
+<p style="font-size:28px;line-height:1.4;color:#4A5568">Get Ami online: outbound-only firewall rules, no port forwards.</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:16px;align-items:center"><p style="font-size:32px;font-weight:600">Guides in the repo:</p><p style="font-size:24px;background:#E7EEF7;color:#1F4E85;padding:8px 20px;border-radius:999px">README: network setup</p><p style="font-size:24px;background:#E7EEF7;color:#1F4E85;padding:8px 20px;border-radius:999px">docs/ami-101.md</p><p style="font-size:24px;background:#E7EEF7;color:#1F4E85;padding:8px 20px;border-radius:999px">docs/intro-programming-ami.md</p><p style="font-size:24px;background:#E7EEF7;color:#1F4E85;padding:8px 20px;border-radius:999px">docs/ami-vs-furhat-realtime-api.md</p></div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">02</p>
+</div>
+<aside>Three goals. Operating: the daily routine in Tritium UI. Building: agents, which replace Furhat skills for conversation, plus tools for your own code and Animator for movement. Connecting: the network model, which is very different from Furhat's. Each goal has a guide in the repo; point students to them as the reference after class.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="terms" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 1 · Operate</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Furhat to Ami: the term map</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:26px;color:#14213D">
+<tr><th style="width:24%">Furhat</th><th style="width:32%">Ami / Tritium</th><th style="width:44%">How it differs</th></tr>
+<tr><td><b>Web interface (port 8080)</b></td><td>Tritium UI at tritiumrobot.cloud</td><td>Cloud app for a fleet; reaches the robot over WebRTC</td></tr>
+<tr style="background:#EFEBE3"><td><b>FurhatOS / SDK</b></td><td>Tritium OS</td><td>Runs on the robot as programs called nodes</td></tr>
+<tr><td><b>Skill + AI Creator</b></td><td>Agent (Core, Pro, ElevenLabs)</td><td>Configured and published, not coded</td></tr>
+<tr style="background:#EFEBE3"><td><b>Gestures</b></td><td>Sequences made in Animator</td><td>Keyframed motor movement on a timeline</td></tr>
+<tr><td><b>Starting a skill</b></td><td>Interaction toggle</td><td>Works only in Active mode</td></tr>
+<tr style="background:#EFEBE3"><td><b>Wizard-of-Oz</b></td><td>Telepresence</td><td>Live video plus a wheel of sequences</td></tr>
+<tr><td><b>Virtual Furhat (SDK)</b></td><td>Viz and Animator 3D views</td><td>No stand-alone conversation simulator</td></tr>
+</table>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">03</p>
+</div>
+<aside>Most Furhat ideas have an Ami equivalent, but the split is different. The biggest shift: a Furhat skill is a program you write, while an Ami agent is something you configure and publish. Also note there's no equivalent of the virtual Furhat for practising conversations without the robot: you need Ami itself, online.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="tritium" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 1 · Operate</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Tritium: three parts</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:24px;font-weight:700;color:#B94E17">WHERE YOU WORK</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">Tritium UI</h3>
+<p style="font-size:28px;line-height:1.4;color:#4A5568">The web app at tritiumrobot.cloud. Robots, System, Agents, Animator, Assets, Telepresence, Viz.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:24px;font-weight:700;color:#B94E17">THE BRAIN</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">Tritium AI</h3>
+<p style="font-size:28px;line-height:1.4;color:#4A5568">Cloud speech recognition, LLM, voice, vision and expressions. Paid for with AI Tokens.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:24px;font-weight:700;color:#F08A4B">ON THE ROBOT</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;color:#F7F5F0;">Tritium OS</h3>
+<p style="font-size:28px;line-height:1.4;color:#C9D3E6">The software on the robot, running as nodes: motors, audio, perception. Watch them under System → Nodes.</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">04</p>
+</div>
+<aside>Ami runs on Tritium, which has three parts. Tritium UI is a cloud web app, not a page served by the robot; use Chrome. Tritium AI is the bundled cloud service that does speech, the LLM, voice and facial expressions, and it costs AI Tokens. Tritium OS runs on the robot as independent programs called nodes. Because the AI is in the cloud, Ami needs a good internet connection to hold a conversation.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="network" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 1 · Connect</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Outbound only: no port forwards</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:28px;color:#14213D">
+<tr><th style="width:34%">Purpose</th><th style="width:24%">Ports</th><th style="width:42%">Destination</th></tr>
+<tr><td><b>Daily operation, Tritium AI</b></td><td>TCP 443 out</td><td>tritiumrobot.cloud (uk / us / ap regions)</td></tr>
+<tr style="background:#EFEBE3"><td><b>NAT traversal (STUN)</b></td><td>3478 UDP + TCP</td><td>Engineered Arts STUN servers</td></tr>
+<tr><td><b>Relay when STUN fails (TURN)</b></td><td>3478, 5349</td><td>Engineered Arts TURN servers</td></tr>
+<tr style="background:#EFEBE3"><td><b>Support and updates</b></td><td>TCP 2022 out</td><td>update.robot-thespian.co.uk</td></tr>
+</table>
+<div style="display:flex;flex-direction:row;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.15;">DHCP only</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">No static IP on the robot. Reserve an address by MAC.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.15;">Bandwidth</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Conversation: 20 Mbit/s down, 10 up. Telepresence: 20 up at both ends.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.15;color:#F7F5F0;">vs Furhat</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D3E6">The Furhat SDK opened 6 listening ports to the LAN. Ami lists none.</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">05</p>
+</div>
+<aside>The network model is the big practical difference. Ami starts every connection itself: TCP 443 to Tritium for daily use, STUN and TURN for the WebRTC link to the operator's browser, and TCP 2022 for support. Nothing needs to be forwarded inward. It only takes DHCP, so ask Engineered Arts for the MAC address to reserve an IP. Bandwidth matters because speech and AI run in the cloud. Compare this with the Furhat port audit: six ports reachable from the network.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="first-session" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 1 · Operate</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Your first conversation</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:40px">
+<div style="flex:1.5;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">1</p><p style="font-size:28px;line-height:1.45">Log in to Tritium UI in Chrome; double-click Ami to connect.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">2</p><p style="font-size:28px;line-height:1.45">System tab: set <b>Active</b> mode.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">3</p><p style="font-size:28px;line-height:1.45">Agents → Create agent → <b>Core</b>: prompt, voice, <b>Publish</b>.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">4</p><p style="font-size:28px;line-height:1.45">Robots tab: assign the agent to Ami.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">5</p><p style="font-size:28px;line-height:1.45">Turn on the <b>Interaction</b> toggle.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">6</p><p style="font-size:28px;line-height:1.45">Talk to Ami from a few metres away.</p></div>
+</div>
+<div style="flex:1;display:flex"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.15;color:#F7F5F0;">Head LED</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D3E6">Soft green: starting up<br>Cool white: Active<br>Warm orange: Manual<br>Bright red: Stopped<br><br>Magenta: Interaction chat mode<br>Bright yellow: Silent<br>Deep purple: Conference</p>
+</div></div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">06</p>
+</div>
+<aside>The docs' checklist: robot online, connected in Tritium UI, Active mode, agent assigned, Interaction toggle on. Most 'it won't talk' problems are one of those. Don't confuse three things: the operating mode on the System tab, the Interaction toggle in the top bar, and the chat mode set on the agent's Abilities tab. One chat mode is also called Interaction. The head LED tells you which state the robot is in.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="part2" data-transition="fade" style="background:#14213D;color:#F7F5F0;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#F08A4B">Part 2 · Build</p>
+<h1 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:120px;font-weight:700;line-height:1.05;color:#F7F5F0">Your code becomes <span style="color:#F08A4B">a tool</span></h1>
+<p style="font-size:44px;line-height:1.3;color:#C9D3E6;width:1400px">On Furhat your code runs the conversation. On Ami an Agent runs it, and your code is a tool the Agent calls.</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:28px;color:#C9D3E6">docs/intro-programming-ami.md</p>
+<aside>This is the one idea to take from Part 2. With Furhat, a skill or a Realtime API client owns the loop: hear, decide, speak. With Ami, Tritium AI owns the loop. You shape it with a prompt and knowledge, and your own code only runs when the LLM decides to call one of your tools.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="four-ways" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 2 · Build</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Four ways to build for Ami</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:26px;color:#14213D">
+<tr><th style="width:16%"></th><th style="width:21%">Core agent</th><th style="width:23%">Pro agent</th><th style="width:21%">ElevenLabs agent</th><th style="width:19%">Python Scripts</th></tr>
+<tr><td><b>You write</b></td><td>Prompt + knowledge files</td><td>Prompt, model, data, tools</td><td>Flow in ElevenLabs</td><td>Python on the robot</td></tr>
+<tr style="background:#EFEBE3"><td><b>Built in</b></td><td>Tritium UI</td><td>Agent Builder</td><td>ElevenLabs</td><td>Scripts tab</td></tr>
+<tr><td><b>Your own code</b></td><td>No</td><td>API calls, web search, MCP</td><td>Integrations, MCP</td><td>Yes</td></tr>
+<tr style="background:#EFEBE3"><td><b>Furhat analogue</b></td><td>Creator</td><td>Skill that calls APIs</td><td>Realtime API client</td><td>Skill on the robot</td></tr>
+</table>
+<p style="font-size:32px;line-height:1.4;color:#4A5568">Movement is separate: <b style="color:#14213D">sequences</b> made in Animator. Expressions and lip sync are automatic in conversation.</p>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">08</p>
+</div>
+<aside>Four routes. A Core agent is the no-code start, like Creator. A Pro agent is built in Engineered Arts' Agent Builder and lets you choose the model, connect data sources and add tools. An ElevenLabs agent uses ElevenLabs' flow builder and voices, with the Tritium MCP exposing the robot's abilities. Python Scripts run on the robot, but their API is in the developer docs, which need a login, and Engineered Arts recommends agents for most users.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="loop" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 2 · Build</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Who runs the conversation</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:24px;font-weight:700;color:#B94E17">YOUR LOOP</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">Furhat: your code</h3>
+<pre style="margin:0;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;background:#14213D;color:#F7F5F0;border-radius:12px;padding:20px 24px;white-space:pre">← response.hear.end {text}
+   retrieve + call your LLM
+→ request.speak.text {answer}</pre>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:24px;font-weight:700;color:#F08A4B">AGENT’S LOOP</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;color:#F7F5F0;">Ami: the Agent</h3>
+<pre style="margin:0;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;background:#0E172B;color:#F7F5F0;border-radius:12px;padding:20px 24px;white-space:pre">user speaks
+   Tritium AI: prompt + knowledge
+   → tool call: lookup_room(&quot;library&quot;)
+   ← {&quot;floor&quot;: 2}
+Ami speaks, with expressions</pre>
+<p style="font-size:28px;line-height:1.4;color:#C9D3E6">Your code runs only when the LLM calls your tool.</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">09</p>
+</div>
+<aside>Side by side. On Furhat, your program receives the recognised text, does retrieval and calls an LLM, then tells the robot what to say. On Ami, Tritium AI hears, thinks and speaks. If the LLM decides it needs your data, it calls your tool, gets a short answer back, and speaks it with lip sync and expressions. So designing for Ami means writing a good prompt and good tools rather than a dialog flow.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="core" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 2 · Build</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Core agent: the flower shop, no code</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:40px">
+<div style="flex:1.2;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600">Agent tab → Main prompt</p>
+<pre style="margin:0;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;background:#14213D;color:#F7F5F0;border-radius:12px;padding:20px 24px;white-space:pre"># Personality
+You are a cheerful assistant at Rose Avenue
+Flowers. Keep answers to two or three short
+sentences.
+
+# Goals
+Answer questions about hours, delivery and
+flower care, using the knowledge files.
+
+# Boundaries
+If it isn&#x27;t in your knowledge, say you
+don&#x27;t know.</pre>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:26px;color:#14213D">
+<tr><th style="width:45%">Tab</th><th style="width:55%">Set</th></tr>
+<tr><td><b>Agent</b></td><td>Main prompt</td></tr>
+<tr style="background:#EFEBE3"><td><b>Voice & languages</b></td><td>Voice, languages, Voice prompt</td></tr>
+<tr><td><b>Knowledge</b></td><td>flower_shop.txt</td></tr>
+<tr style="background:#EFEBE3"><td><b>Abilities</b></td><td>Interaction only</td></tr>
+</table>
+<p style="font-size:28px;line-height:1.4;color:#4A5568">Then <b style="color:#14213D">Publish</b>, assign, toggle Interaction.</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">10</p>
+</div>
+<aside>The whole furhat-rag RAG lab, as a Core agent with no code. Headings like Personality, Goals and Boundaries are what the docs suggest for organising prompts. Upload the same flower_shop.txt as knowledge, so students can compare answers with the Furhat version. Leave Include default robot prompt on, and enable only the abilities the agent needs. Keep the voice and tone in the Voice prompt, separate from what the agent says.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="pro" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 2 · Build</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Pro agent: turn an API call into a tool</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1.3;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:24px;font-weight:700;color:#B94E17">TOOL: API FUNCTION CALL</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:40px;font-weight:600;line-height:1.15;">In Agent Builder</h3>
+<pre style="margin:0;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;background:#14213D;color:#F7F5F0;border-radius:12px;padding:20px 24px;white-space:pre">name:        lookup_room
+description: Find which floor a room is on
+input:       room name (string)
+endpoint:    https://your-api.example/
+             rooms?name={name}</pre>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.15;color:#F7F5F0;">Tool design</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D3E6">Name and describe it clearly: the description is part of the prompt.<br><br>Keep it read-only or narrowly scoped.<br><br>Return short, plain data.</p>
+</div>
+</div>
+<p style="font-size:32px;line-height:1.4;color:#4A5568">To show up in Tritium UI: Access Permissions = <b style="color:#14213D">My Organization</b>, and <b style="color:#14213D">List in Organization Catalog</b> on.</p>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">11</p>
+</div>
+<aside>Where a Furhat skill would call an API after hearing the user, a Pro agent gets a tool. The LLM decides when to call it based on its name and description, so write those carefully. The fields on the slide show what to fill in; they're not a documented file format. Keep tools read-only or narrowly scoped, because the LLM can call them at any time, including by mistake. And remember the two Agent Builder settings, or the agent won't appear in Tritium UI.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="mcp" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 2 · Build</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">ElevenLabs + the Tritium MCP</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:40px">
+<div style="flex:1.3;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:31px;font-weight:700;color:#B94E17;width:36px;flex:none">1</p><p style="font-size:27px;line-height:1.45">Link your ElevenLabs account: API key with <b>Write</b> access for Agents.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:31px;font-weight:700;color:#B94E17;width:36px;flex:none">2</p><p style="font-size:27px;line-height:1.45">Admin, once: auth connection <b>Tritium MCP Credential</b> (Bearer).</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:31px;font-weight:700;color:#B94E17;width:36px;flex:none">3</p><p style="font-size:27px;line-height:1.45">Admin, once: custom MCP server, Streamable HTTP, header <code style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:0.85em;background:#E7EEF7;color:#1F4E85;padding:2px 10px;border-radius:8px;white-space:nowrap">tritium-robot-id</code>.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:31px;font-weight:700;color:#B94E17;width:36px;flex:none">4</p><p style="font-size:27px;line-height:1.45">Per agent: add the MCP server and the <code style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:0.85em;background:#E7EEF7;color:#1F4E85;padding:2px 10px;border-radius:8px;white-space:nowrap">vad_score</code> client event; turn off <b>End conversation</b>.</p></div>
+</div>
+<div style="flex:1;display:flex"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:34px;font-weight:600;line-height:1.15;color:#F7F5F0;">MCP server URL</h3>
+<pre style="margin:0;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;background:#0E172B;color:#F7F5F0;border-radius:12px;padding:20px 24px;white-space:pre">tritiumrobot.cloud/
+api/v1/mcp/agent</pre>
+<p style="font-size:26px;line-height:1.4;color:#C9D3E6">The robot’s abilities become tools inside your ElevenLabs agent. Which tools it exposes isn’t listed in the public docs.</p>
+</div></div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">12</p>
+</div>
+<aside>For ElevenLabs agents, the Tritium MCP server exposes the robot's abilities as tools. Setup has a one-time workspace part for admins, an auth connection and a custom MCP server whose robot-id header comes from the dynamic variable secret__tritium_robot_id, and a per-agent part. The vad_score client event lets the robot play a thinking animation, and turning off End conversation avoids unintended hang-ups. Treat the MCP credential and ElevenLabs key as secrets.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="turn-taking" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Part 2 · Build</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Turn-taking: built in, not tuned</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:27px;color:#14213D">
+<tr><th style="width:32%">Furhat lab setting</th><th style="width:68%">On Ami</th></tr>
+<tr><td><b>Barge-in</b></td><td>Built in: Ami usually stops if what you say is relevant. “Mm-hmm” may not interrupt.</td></tr>
+<tr style="background:#EFEBE3"><td><b>Thinking cue</b></td><td>ElevenLabs agents: thinking animation via vad_score</td></tr>
+<tr><td><b>Speaking after silence</b></td><td>ElevenLabs: Take Turn After Silence (turn off for a patient robot)</td></tr>
+<tr style="background:#EFEBE3"><td><b>Groups</b></td><td>Conference chat mode: waits for pauses, may answer with gestures</td></tr>
+<tr><td><b>End-of-speech timeout, streaming</b></td><td>Not exposed in the public docs</td></tr>
+</table>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">13</p>
+</div>
+<aside>Compare with the Furhat turn-taking lab, where students tune streaming, fillers, barge-in and the end-of-speech timeout themselves. On Ami, Tritium AI handles turn-taking. It already does what the lab's discussion asks for: it stops for relevant interruptions but not for short acknowledgements. There are fewer knobs, mostly on the ElevenLabs side and in the Conference chat mode.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="your-turn" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Your turn</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">A path for the class</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:40px">
+<div style="flex:1.5;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">1</p><p style="font-size:28px;line-height:1.45"><b>Core agent</b> with the flower-shop prompt and knowledge. Compare with Furhat.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">2</p><p style="font-size:28px;line-height:1.45"><b>A sequence</b> in Animator: a wave plus a spoken line. Play it from Assets.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">3</p><p style="font-size:28px;line-height:1.45"><b>Pro agent</b> with one read-only tool, e.g. “is the shop open now?”.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">4</p><p style="font-size:28px;line-height:1.45"><b>Turn-taking</b>: interrupt, say “mm-hmm”, try a group in Conference mode.</p></div>
+<div style="display:flex;flex-direction:row;gap:20px;align-items:baseline"><p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;color:#B94E17;width:36px;flex:none">5</p><p style="font-size:28px;line-height:1.45"><b>ElevenLabs + MCP</b>, if your organisation has an account.</p></div>
+</div>
+<div style="flex:1;display:flex"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.15;color:#F7F5F0;">Discuss</h3>
+<p style="font-size:27px;line-height:1.4;color:#C9D3E6">What did Ami do better than your Furhat code? What could you not change?<br><br>When is a tool worth the risk of the LLM calling it?</p>
+</div></div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">14</p>
+</div>
+<aside>A suggested sequence for a class. Start with the no-code Core agent and the same flower-shop content used in the Furhat labs, so the comparison is fair. Then movement with Animator, then a Pro agent with one safe tool. The turn-taking comparison works best with the Furhat turn-taking lab run first. ElevenLabs and the MCP are optional and need an ElevenLabs account.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="security" data-transition="fade" style="background:#F7F5F0;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B94E17">Before you deploy</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#14213D">Security and cost</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:34px;font-weight:600;line-height:1.15;">Accounts, not ports</h3>
+<p style="font-size:27px;line-height:1.4;color:#4A5568">No inbound ports documented. Protect Tritium logins and your organisation’s agents.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:34px;font-weight:600;line-height:1.15;">Secrets</h3>
+<p style="font-size:27px;line-height:1.4;color:#4A5568">The Tritium MCP credential and ElevenLabs key control the robot. Store them as secrets.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E4DFD5;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:34px;font-weight:600;line-height:1.15;">Tools</h3>
+<p style="font-size:27px;line-height:1.4;color:#4A5568">The LLM calls them when it decides to. Keep endpoints read-only or narrow.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#14213D;border-radius:20px;padding:36px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:34px;font-weight:600;line-height:1.15;color:#F7F5F0;">AI Tokens</h3>
+<p style="font-size:27px;line-height:1.4;color:#C9D3E6">Conversations cost tokens. Check usage before class-wide sessions.</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;right:128px;bottom:64px;display:flex;flex-direction:row;justify-content:space-between">
+<p style="font-size:24px;color:#6A7085">Building for Ami · Furhat to Ami</p>
+<p style="font-size:24px;color:#6A7085">15</p>
+</div>
+<aside>With no inbound ports, Ami's attack surface moves to accounts and integrations: Tritium logins, the agents in your organisation, the credentials that let agents control the robot, and whatever endpoints your tools call. And every conversation spends AI Tokens; admins can see usage under the profile icon, Usage. Estimate before a whole class talks to the robot.</aside>
+</section>
+</div>
+<div class="frame"><section class="slide" id="wrap" data-transition="fade" style="background:#14213D;color:#F7F5F0;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#F08A4B">Wrap-up</p>
+<h1 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:120px;font-weight:700;line-height:1.05;color:#F7F5F0">Configure. Connect. <span style="color:#F08A4B">Converse.</span></h1>
+<p style="font-size:44px;line-height:1.3;color:#C9D3E6;width:1400px">Ami runs the conversation; you shape it with prompts, knowledge, tools and movement.</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:28px;color:#C9D3E6">github.com/iportilla/ami-robot</p>
+<aside>Recap: Ami is operated from the cloud, connects outward only, and runs its own conversation loop. Your job is to configure agents, give them knowledge and safe tools, and add movement with Animator. The open question for developers is the login-only developer documentation, which may describe a lower-level API; ask Engineered Arts for access. All guides are in the repo.</aside>
+</section>
+</div>
+<script>
+  // Scale each 1920x1080 slide to fit its frame on screen
+  function fit() {
+    document.querySelectorAll('.frame').forEach(f => {
+      f.firstElementChild.style.transform = 'scale(' + f.clientWidth / 1920 + ')';
+    });
+  }
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
