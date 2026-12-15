@@ -2,7 +2,7 @@
 
 How to get Ami, an Engineered Arts Mesmer **Desktop Gen 3** robot, onto the network and online in Tritium.
 
-Last updated: Dec 12, 2026
+Last updated: Dec 15, 2026
 
 New to operating Ami? Coming from Furhat? Read [Ami 101](docs/ami-101.md). Developers porting Furhat Realtime API code: see [Accessing Ami vs the Furhat Realtime API](docs/ami-vs-furhat-realtime-api.md). Building for Ami (Agents, tools, Tritium MCP)? Start with the [intro to building for Ami](docs/intro-programming-ami.md). Teaching it? The [slides](slides/README.md) cover both, with speaker notes. Starting a project? Use the [kickoff meeting agenda](docs/kickoff-agenda.md).
 
@@ -64,14 +64,14 @@ Source: [Robot connectivity](https://docs.engineeredarts.co.uk/guide/getting_sta
 
 ## Connecting Ami: Ethernet or Wi-Fi
 
-Ami connects by wired Ethernet (RJ45) or Wi-Fi. Use Ethernet for fixed installations and first-time setup: it is simpler and more reliable.
+Ami connects by wired Ethernet (RJ45) or Wi-Fi. Use Ethernet for fixed installations and first-time setup: it is simpler and more reliable. Not sure which to use, or which robot you have? See [Network options for Ami](docs/network-options.md).
 
 **Ethernet:** first finish hardware setup and power-on, then connect the cable at the rear panel, or at the docking station if Ami is docked:
 
 - [Desktop Gen 3 cable connections](https://docs.engineeredarts.co.uk/guide/reference/hardware/desktop_robot_gen3#cable-connections): power and Ethernet at the rear panel
 - [Docking Station cable connections](https://docs.engineeredarts.co.uk/guide/reference/hardware/mesmer_desktop_gen3_docking_station#cable-connections): when the robot is docked
 
-**Wi-Fi:**
+**Wi-Fi (Desktop Gen 3 only):** a Desktop Gen 2 has no Bluetooth button, so use Ethernet or see the [other options](docs/network-options.md#option-3-wi-fi-bridge).
 
 1. Install the Tritium Connect app ([App Store](https://apps.apple.com/us/app/tritium-connect/id6772118522), [Google Play](https://play.google.com/store/apps/details?id=com.engineeredarts.tritium.connect)).
 2. Pair the phone with the robot using its [Bluetooth button](https://docs.engineeredarts.co.uk/guide/reference/hardware/desktop_robot_gen3#bluetooth-button).
